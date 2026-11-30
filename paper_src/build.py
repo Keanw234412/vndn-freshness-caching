@@ -13,7 +13,12 @@ shutil.copytree(TPL, WORK)
 
 doc = open(f"{WORK}/word/document.xml", encoding="utf8").read()
 # US Letter (IEEE conference template, letter version): 8.5 x 11 in, top 0.75 in, bottom 1 in, left/right 0.625 in
-LETTER = os.environ.get("PAPER", "letter") == "letter"
+# Default A4 (IAICT 2027: "Papers must be written on A4-format page"); PAPER=letter for US Letter venues.
+LETTER = os.environ.get("PAPER", "a4") == "letter"
+# IAICT 2027: no page numbers, headers or footers (drops the template's "XXX-X-XXXX... (c)20XX IEEE" line).
+# FOOTER=keep restores the template footer.
+if os.environ.get("FOOTER", "none") == "none":
+    doc = re.sub(r'<w:(header|footer)Reference [^>]*/>', '', doc)
 if LETTER:
     doc = re.sub(r'<w:pgSz w:w="11906" w:h="16838" w:code="9"/>', '<w:pgSz w:w="12240" w:h="15840" w:code="1"/>', doc)
     doc = re.sub(r'w:right="(893|907)"', 'w:right="900"', doc)

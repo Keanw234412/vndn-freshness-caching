@@ -9,9 +9,10 @@ Sumber paper IEEE (v4: Paper_IEEE_VNDN_v4.docx, 29 Nov 2026 (malam), US Letter, 
 - build.py    : bangun docx di atas template resmi IEEE
                 1) ekstrak template:  python3 -c "import zipfile;zipfile.ZipFile('IEEE_conference_template_A4.docx').extractall('tpl')"
                 2) mkdir -p tpl/word/media
-                3) python3 build.py tpl ../output/Paper_IEEE_VNDN_v4.docx   (default US Letter; PAPER=a4 untuk A4)
+                3) python3 build.py tpl ../output/Paper_IEEE_VNDN_v4.docx   (default A4 tanpa header/footer untuk IAICT 2027; PAPER=letter / FOOTER=keep untuk venue lain)
 - Cek halaman (opsional, butuh libreoffice-writer): soffice --headless --convert-to pdf <docx>  (v2 & v3: 6 halaman A4
   dengan Liberation Serif, metrik setara Times New Roman; rendering Word di Windows dapat sedikit berbeda)
 - IEEE_conference_template_A4.docx : template resmi IEEE conference (A4, versi 2018)
 
 - v4 (29 Nov 2026 (malam)): 6 halaman US Letter di LibreOffice (halaman 6 terisi ±1/4). E5 butuh data/fresh.csv.
+- v5 IAICT (30 Nov 2026): isi = v4; A4, tanpa baris hak cipta/header/footer -> 6 halaman di Word.
