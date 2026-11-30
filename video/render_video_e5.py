@@ -248,6 +248,10 @@ if __name__ == "__main__":
     ap.add_argument("--jobs", type=int, default=2)
     a = ap.parse_args()
     os.makedirs(TMP, exist_ok=True)
+    for k in ORDER:
+        f = os.path.join(DATA, f"events_{k}.csv")
+        if not os.path.exists(f) and os.path.exists(f + ".gz"):
+            subprocess.run(["gunzip", "-k", f + ".gz"], check=True)
     # RSU marker must sit where the scenario placed it (last node's first position sample)
     tr0 = load()["e5_unbounded"]
     rx, ry = tr0.px[0, tr0.rsu], tr0.py[0, tr0.rsu]
