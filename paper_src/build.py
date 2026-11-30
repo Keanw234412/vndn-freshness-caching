@@ -75,7 +75,7 @@ def para(style, text, extra_ppr="", sect=""):
 body = []
 # Title + authors (single-column section); authors in a borderless table so the blocks align
 body.append(para("papertitle", C.TITLE))
-cw = TEXTW // len(C.AUTHORS) if len(C.AUTHORS) > 1 else 5040
+cw = TEXTW // len(C.AUTHORS) if len(C.AUTHORS) > 1 else TEXTW  # full width: long affiliation lines stay on one line
 cells = []
 for a in C.AUTHORS:
     parts = []

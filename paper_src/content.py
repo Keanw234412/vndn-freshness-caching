@@ -16,13 +16,17 @@ def T(s):
     return re.sub(r"<<([^>]+)>>", rep, s)
 
 
-TITLE = ("Stale Cache Hits in Vehicular Named Data Networking: Freshness-Bounded Caching and a "
-         "Freshness-Aware Evaluation in ndnSIM")
+TITLE = "Freshness-Bounded Caching against Stale Cache Hits in Vehicular Named Data Networking"
 
 AUTHORS = [
     ["Keane Dylan Tandean", "[[Department / Study Program]]", "[[University Name]]", "[[City]], Indonesia",
      "[[email address]]"],
 ]
+# Real affiliation lives in authors_local.py (git-ignored) so the public repository carries no personal contact data.
+try:
+    from authors_local import AUTHORS  # noqa: F401
+except ImportError:
+    pass
 
 ABSTRACT = T(
     "Vehicular Named Data Networking (VNDN) relies on in-network caching to deliver short-lived road information, "
@@ -294,7 +298,7 @@ BODY = [
  "indistinguishable on a broadcast face, and that cache presence matters while capacity beyond a few packets "
  "does not. Future work will study clock offsets, consumer-specific age limits, realistic propagation, and "
  "published forwarding schemes. The scenario code, NFD patches, mobility traces, and analysis scripts are "
- "available at [[repository URL]].")),
+ "available at https://github.com/Keanw234412/vndn-freshness-caching.")),
 
 ("h5", "References"),
 ("refs",),

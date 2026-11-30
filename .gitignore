@@ -4,3 +4,4 @@ experiments/mobility/traces/
 paper_src/tpl/
 paper_src/build_tmp/
 *.docx
+paper_src/authors_local.py
