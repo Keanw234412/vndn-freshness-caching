@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+experiments/mobility/traces/
+paper_src/tpl/
+paper_src/build_tmp/
+*.docx

@@ -1,0 +1,22 @@
+diff --git a/daemon/fw/strategy.cpp b/daemon/fw/strategy.cpp
+index a0df5eb3..b0295cc9 100644
+--- a/daemon/fw/strategy.cpp
++++ b/daemon/fw/strategy.cpp
+@@ -264,7 +264,7 @@ Strategy::sendData(const Data& data, Face& egress, const shared_ptr<pit::Entry>&
+     data2.setTag(pitToken);
+     return m_forwarder.onOutgoingData(data2, egress);
+   }
+-  m_forwarder.onOutgoingData(data, egress);
++  bool isSent = m_forwarder.onOutgoingData(data, egress);
+ 
+   if (pitEntry->getInRecords().empty()) { // if nothing left, "closing down" the entry
+     // set PIT expiry timer to now
+@@ -273,6 +273,8 @@ Strategy::sendData(const Data& data, Face& egress, const shared_ptr<pit::Entry>&
+     // mark PIT satisfied
+     pitEntry->isSatisfied = true;
+   }
++  // vndn-research fix: function is declared bool but had no return here (UB -> SIGILL with GCC 13 -O2)
++  return isSent;
+ }
+ 
+ void

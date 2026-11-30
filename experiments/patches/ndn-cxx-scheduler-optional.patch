@@ -1,0 +1,12 @@
+diff --git a/ndn-cxx/util/scheduler.hpp b/ndn-cxx/util/scheduler.hpp
+index f7102642..6f390d78 100644
+--- a/ndn-cxx/util/scheduler.hpp
++++ b/ndn-cxx/util/scheduler.hpp
+@@ -28,6 +28,7 @@
+ 
+ #include "ns3/simulator.h"
+ 
++#include <optional> // vndn-research fix: GCC >= 12 no longer includes <optional> transitively
+ #include <set>
+ 
+ namespace ndn {

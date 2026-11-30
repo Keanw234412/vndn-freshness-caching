@@ -1,0 +1,101 @@
+diff --git a/daemon/fw/forwarder.cpp b/daemon/fw/forwarder.cpp
+index 5d886e83..dfaf13dc 100644
+--- a/daemon/fw/forwarder.cpp
++++ b/daemon/fw/forwarder.cpp
+@@ -434,6 +434,13 @@ Forwarder::onOutgoingData(const Data& data, Face& egress)
+     return false;
+   }
+ 
++  // vndn-research freshness-bounded caching: expired Data is not relayed on the wireless medium
++  if (cs::g_remainingValidity && egress.getScope() == ndn::nfd::FACE_SCOPE_NON_LOCAL &&
++      cs::g_remainingValidity(data) <= time::nanoseconds::zero()) {
++    ++cs::g_freshBoundCounters.notForwarded;
++    return false;
++  }
++
+   // TODO traffic manager
+ 
+   // send Data
+diff --git a/daemon/table/cs-entry.cpp b/daemon/table/cs-entry.cpp
+index 470e850e..772e0d8e 100644
+--- a/daemon/table/cs-entry.cpp
++++ b/daemon/table/cs-entry.cpp
+@@ -28,6 +28,9 @@
+ namespace nfd {
+ namespace cs {
+ 
++std::function<time::nanoseconds(const Data&)> g_remainingValidity;
++FreshBoundCounters g_freshBoundCounters;
++
+ Entry::Entry(shared_ptr<const Data> data, bool isUnsolicited)
+   : m_data(std::move(data))
+   , m_isUnsolicited(isUnsolicited)
+@@ -44,7 +47,15 @@ Entry::isFresh() const
+ void
+ Entry::updateFreshUntil()
+ {
+-  m_freshUntil = time::steady_clock::now() + m_data->getFreshnessPeriod();
++  time::nanoseconds fp = m_data->getFreshnessPeriod();
++  if (g_remainingValidity) {
++    time::nanoseconds remaining = g_remainingValidity(*m_data);
++    if (remaining < fp) {
++      fp = remaining; // may be <= 0 for an existing entry refreshed by expired Data -> not fresh
++      ++g_freshBoundCounters.capped;
++    }
++  }
++  m_freshUntil = time::steady_clock::now() + fp;
+ }
+ 
+ bool
+diff --git a/daemon/table/cs-entry.hpp b/daemon/table/cs-entry.hpp
+index 5dd931d3..eb240fb4 100644
+--- a/daemon/table/cs-entry.hpp
++++ b/daemon/table/cs-entry.hpp
+@@ -28,9 +28,30 @@
+ 
+ #include "core/common.hpp"
+ 
++#include <functional>
++
+ namespace nfd {
+ namespace cs {
+ 
++/** \brief vndn-research: optional freshness-bounded caching hook (default: empty = stock NFD).
++ *
++ *  If set, returns the REMAINING application validity of \p data at the current time (may be
++ *  zero or negative). It is used (1) in Entry::updateFreshUntil() to cap the restarted
++ *  FreshnessPeriod: freshUntil = now + min(FreshnessPeriod, remaining); (2) in Cs::insert() to
++ *  skip Data whose remaining validity is <= 0; (3) in Forwarder::onOutgoingData() to not
++ *  transmit such Data on non-local faces. The Data packet itself is never modified.
++ */
++extern std::function<time::nanoseconds(const Data&)> g_remainingValidity;
++
++/** \brief vndn-research counters for the hook above (whole run, all nodes) */
++struct FreshBoundCounters
++{
++  uint64_t capped = 0;       ///< CS (re)insertions whose freshUntil was shortened
++  uint64_t notInserted = 0;  ///< Data not inserted because remaining validity <= 0
++  uint64_t notForwarded = 0; ///< Data not transmitted on a non-local face (remaining <= 0)
++};
++extern FreshBoundCounters g_freshBoundCounters;
++
+ /** \brief a ContentStore entry
+  */
+ class Entry
+diff --git a/daemon/table/cs.cpp b/daemon/table/cs.cpp
+index b240e3de..aae22f09 100644
+--- a/daemon/table/cs.cpp
++++ b/daemon/table/cs.cpp
+@@ -64,6 +64,12 @@ Cs::insert(const Data& data, bool isUnsolicited)
+     }
+   }
+ 
++  // vndn-research freshness-bounded caching: do not admit Data that is already expired
++  if (g_remainingValidity && g_remainingValidity(data) <= time::nanoseconds::zero()) {
++    ++g_freshBoundCounters.notInserted;
++    return;
++  }
++
+   const_iterator it;
+   bool isNewEntry = false;
+   std::tie(it, isNewEntry) = m_table.emplace(data.shared_from_this(), isUnsolicited);
